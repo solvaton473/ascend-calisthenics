@@ -115,8 +115,8 @@ window.ASCEND_POSE={supports:n=>!!rules[n],create(){
    const result=model.detectForVideo(video,now),points=result.landmarks?.[0];
    overlay(points);
    const rule=rules[active.name],m=points&&rule?measure(rule,points,active.side,video.videoWidth/video.videoHeight):null;
-   if(!m){tracker?.update(NaN,now);say('Tracking paused · move fully into view.');return;}
-   if(trackedSide!==m.side){tracker=counter(rule);trackedSide=m.side;}
+   if(!m||m.quality<.72){tracker?.update(NaN,now);say('Tracking paused · improve lighting and keep the required joints visible.');return;}
+   if(trackedSide!==m.side){tracker=counter(rule);trackedSide=m.side;say('Reacquiring tracking · return to starting position.');}
    if(tracker.update(m.deg,now)){active.onRep();say('Rep detected · '+active.count()+' completed');}
    else say('Tracking · '+active.count()+' reps · '+Math.round(m.quality*100)+'% landmark visibility');
   }catch(e){stop('Tracking stopped. Manual counting remains available.');}

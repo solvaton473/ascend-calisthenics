@@ -1,4 +1,4 @@
-# ASCEND v1.5.0
+# ASCEND v1.7.0
 
 Personal calisthenics and volleyball training dashboard. Open index.html in a browser. The site includes guided.js for 36 exercise demonstrations, timers and set logging; cloud.js and cloud-config.js provide optional Google OAuth and Appwrite synchronization. See APPWRITE-SETUP.md.
 
@@ -18,3 +18,6 @@ Cel-shaded anime-inspired vector exercise demonstrations, adjustable pacing, 15-
 
 ## Camera rep counter (beta)
 In a supported guided rep exercise, choose Enable camera and grant browser permission. MediaPipe Pose Landmarker downloads its pinned runtime and lite model from public CDNs, then processes video on device. No frames or landmarks are persisted or uploaded by ASCEND. The camera stops during breaks, when the workout closes, on sign-out and when the page is hidden. Enable it again per set. Side-view positioning, good lighting and full relevant joint visibility are required. Confirm or manually correct counts before saving. Supported: incline, standard and pike push-ups; bodyweight, assisted pistol, pistol and Bulgarian split squats; assisted/strict pull-ups, chin-ups, dips, inverted rows, glute bridges, hanging knee and leg raises. Other movements and timed holds use manual controls. The counter is experimental and does not assess form or injury risk. HTTPS and camera permission required. Real-device calibration and browser testing are still needed.
+
+## v1.7.0 — Reliability and voice coaching
+Optional local English speech synthesis announces paced repetitions, exercise changes and recovery countdowns. Voice availability depends on device/browser; no microphone or remote speech service is used. Hidden tabs pause workout/rest timers and stop the camera. Camera tracking requires higher landmark visibility. Cloud sync validates snapshots and offers local/cloud backup exports before an explicitly confirmed conflicting overwrite. This is not an atomic cross-device conflict-resolution system. Real browser, Google OAuth, cross-device synchronization, camera calibration and installed PWA tests remain outstanding.

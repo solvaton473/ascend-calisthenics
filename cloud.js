@@ -45,8 +45,12 @@ async function sync(manual=false){
   if((remote?.$updatedAt||null)!==base){
    conflict=true;
    if(!manual){setStatus('Newer cloud records detected. Sync paused; choose Sync now to review.');return;}
-   if(!confirm('Cloud records changed on another device. OK: keep your local version and replace cloud records. Cancel: keep both unchanged. Export a backup first if unsure.')){setStatus('Conflict unresolved. Local records retained.');return;}
+   if(!confirm('Cloud records changed on another device. Download both versions for safekeeping before reviewing the conflict?')){setStatus('Conflict unresolved. Local records retained.');return;}
+   download('ascend-local-conflict-'+dateKey()+'.json',JSON.stringify(state,null,2),'application/json');
+   if(remote)download('ascend-cloud-conflict-'+dateKey()+'.json',JSON.stringify(decode(remote),null,2),'application/json');
+   if(!confirm('Replace the cloud copy with this device’s records? Cancel keeps both versions unchanged.')){setStatus('Conflict unresolved. Local records retained.');return;}
   }
+  if(!valid(state))throw Error('Local records failed validation; export a backup before retrying.');
   const snapshot=JSON.stringify(state);
   const result=remote?await db.updateRow({...params(),data:{payload:snapshot}}):await db.createRow({...params(),data:{payload:snapshot},permissions:[Appwrite.Permission.read(Appwrite.Role.user(user.$id)),Appwrite.Permission.update(Appwrite.Role.user(user.$id)),Appwrite.Permission.delete(Appwrite.Role.user(user.$id))]});
   base=result.$updatedAt;conflict=false;dirty=JSON.stringify(state)!==snapshot;cache();setStatus(dirty?'Local changes pending…':'Cloud saved · '+new Date().toLocaleTimeString());
@@ -83,10 +87,10 @@ async function boot(){
  }catch(e){user=null;guest=null;busy=false;lockView(false);setStatus(e.code===401?'Local mode · sign in to synchronize.':'Cloud connection unavailable. Local mode retained.');}
 }
 panel.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
- if(b.id==='cloud-in'){try{const root=location.origin+location.pathname;account.createOAuth2Session({provider:Appwrite.OAuthProvider.Google,success:root+'?login=success#dashboard',failure:root+'?login=failed#dashboard'});}catch(err){setStatus('Google login failed: '+err.message);}}
+ if(b.id==='cloud-in'){if(busy)return;try{const root=location.origin+location.pathname;account.createOAuth2Session({provider:Appwrite.OAuthProvider.Google,success:root+'?login=success#dashboard',failure:root+'?login=failed#dashboard'});}catch(err){setStatus('Google login failed: '+err.message);}}
  if(b.id==='cloud-profile'&&ready)go('profile');
  if(b.id==='cloud-sync'){if(ready)await sync(true);else if(user)await loadAccount();}
- if(b.id==='cloud-out'){if(dirty&&!confirm('Unsynced account records remain in this browser. Sign out anyway?'))return;try{busy=true;paint();await account.deleteSession({sessionId:'current'});user=null;ready=false;window.ASCEND_GOOGLE_PHOTO='';state=guest||fresh();guest=null;base=null;dirty=false;conflict=false;queued=false;render();lockView(false);setStatus('Signed out. Local guest mode.');}catch(err){setStatus('Sign-out failed: '+err.message);}finally{busy=false;paint();}}
+ if(b.id==='cloud-out'){if(busy)return;if(dirty&&!confirm('Unsynced account records remain in this browser. Sign out anyway?'))return;try{busy=true;paint();await account.deleteSession({sessionId:'current'});user=null;ready=false;window.ASCEND_GOOGLE_PHOTO='';state=guest||fresh();guest=null;base=null;dirty=false;conflict=false;queued=false;render();lockView(false);setStatus('Signed out. Local guest mode.');}catch(err){setStatus('Sign-out failed: '+err.message);}finally{busy=false;paint();}}
 });
 window.addEventListener('online',()=>{if(ready&&dirty&&!conflict)void sync();});
 window.addEventListener('beforeunload',e=>{if(user&&dirty){e.preventDefault();e.returnValue='';}});
