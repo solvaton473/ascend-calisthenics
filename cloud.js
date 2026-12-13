@@ -12,11 +12,11 @@ const pendingKey='ascend.oauth.pending.v1';const callbackURL=new URL('auth-callb
 
 let status='Checking account…';
 function paint(){
- const pic=user&&ready?athleteProfile().photo||window.ASCEND_GOOGLE_PHOTO||'':window.ASCEND_GOOGLE_PHOTO||'';
+ const pic=user&&ready?profilePhoto():window.ASCEND_GOOGLE_PHOTO||'';
  const display=user?(ready&&state.name!=='Athlete'?state.name:user.name||user.email||'Athlete'):'ASCEND';
  panel.innerHTML=user?'<button type="button" class="ascend-user-chip" id="cloud-chip" aria-haspopup="dialog" aria-label="Open account for '+esc(display)+'" title="'+esc(display)+'">'+profileAvatar(display,pic,40)+'<span><span class="ascend-user-name">'+esc(display)+'</span><small class="ascend-user-role">Athlete</small></span><span aria-hidden="true">⌄</span></button>':configured?'<button type="button" class="primary" id="cloud-in" '+(!account||busy?'disabled':'')+'>Sign in with Google</button>':'<a href="https://github.com/solvaton473/ascend-calisthenics/blob/main/APPWRITE-SETUP.md">Cloud setup</a>';
  statusLine.textContent=status;statusLine.hidden=!!user&&ready&&!dirty&&!conflict&&!busy&&/^(Cloud saved|Cloud records up to date|Signed in)/.test(status);
- dlg.innerHTML='<div class="dialog-head"><h2>My account</h2><button type="button" class="ghost" id="cloud-close" aria-label="Close account">✕</button></div>'+(user?'<div class="ascend-profile-row">'+profileAvatar(display,pic,64)+'<div><strong>'+esc(display)+'</strong><div class="muted">'+esc(user.email||'Google account')+'</div><small>Signed in · Athlete</small></div></div><p class="muted" role="status">'+esc(status)+'</p><div class="ascend-account-actions"><button class="primary" id="cloud-profile" '+(!ready?'disabled':'')+'>My profile</button><button class="secondary" id="cloud-sync" '+(busy?'disabled':'')+'>'+(ready?'Sync now':'Retry storage')+'</button><button class="ghost" id="cloud-out" '+(busy?'disabled':'')+'>Log out</button></div>':'<p>Sign in to view your account.</p>');
+ dlg.innerHTML='<div class="dialog-head"><h2>My account</h2><button type="button" class="ghost" id="cloud-close" aria-label="Close account">✕</button></div>'+(user?'<div class="ascend-profile-row"><button type="button" class="avatar-photo-button" id="cloud-photo-edit" aria-label="Change or remove profile picture" '+(!ready?'disabled':'')+'>'+profileAvatar(display,pic,64)+'</button><div><strong>'+esc(display)+'</strong><div class="muted">'+esc(user.email||'Google account')+'</div><small>Signed in · Athlete</small></div></div><p class="muted" role="status">'+esc(status)+'</p><div class="ascend-account-actions"><button class="primary" id="cloud-profile" '+(!ready?'disabled':'')+'>My profile</button><button class="secondary" id="cloud-sync" '+(busy?'disabled':'')+'>'+(ready?'Sync now':'Retry storage')+'</button><button class="ghost" id="cloud-out" '+(busy?'disabled':'')+'>Log out</button></div>':'<p>Sign in to view your account.</p>');
 }
 function lockView(lock){document.getElementById('view').inert=lock;document.getElementById('quick-log').disabled=lock;}
 function googlePhoto(id){
@@ -70,7 +70,7 @@ async function loadAccount(){
    else {state=decode(remote);base=remote.$updatedAt;}
   }else if(cached){state=cached.state;base=cached.base;dirty=true;conflict=!!base;}
   else {state=hasData(guest)&&confirm('Copy your existing local training records and profile into this Google account?')?JSON.parse(JSON.stringify(guest)):fresh();if(state.name==='Athlete')state.name=(user.name||'Athlete').slice(0,60);dirty=true;}
-  ready=true;cache();render();lockView(false);setStatus(conflict?'Cloud changes detected. Review before syncing.':dirty?'Local changes pending.':'Signed in · cloud records loaded.');
+  ready=true;cache();render();lockView(false);window.dispatchEvent(new Event('ascend-account-ready'));setStatus(conflict?'Cloud changes detected. Review before syncing.':dirty?'Local changes pending.':'Signed in · cloud records loaded.');
  }catch(e){
   ready=false;state=fresh();state.name=(user.name||'Athlete').slice(0,60);render();lockView(true);
   setStatus('Signed in · storage unavailable. Retry storage or log out. '+(e.message||''));
@@ -80,18 +80,19 @@ async function boot(){
  if(!configured){setStatus('Local mode · Appwrite project not configured yet.');return;}
  if(!window.Appwrite||!Appwrite.Account||!Appwrite.TablesDB){setStatus('Cloud SDK unavailable. Guest mode only; signed-in records are not loaded. Reconnect and reload before signing in.');return;}
  const client=new Appwrite.Client().setEndpoint(config.endpoint).setProject(config.projectId);
- account=new Appwrite.Account(client);db=new Appwrite.TablesDB(client);busy=true;lockView(true);paint();
+ account=new Appwrite.Account(client);db=new Appwrite.TablesDB(client);
+ window.ASCEND_COACH_ACCOUNT={ready:()=>!!(user&&ready),ask:async payload=>{if(!user||!ready||config.coachEnabled!==true)throw Error('Pilot unavailable');const id=user.$id;const execution=await new Appwrite.Functions(client).createExecution({functionId:config.coachFunctionId,body:JSON.stringify(payload),async:false,method:Appwrite.ExecutionMethod.POST,path:'/'});if(user?.$id!==id||!ready)throw Error('Account changed');if(execution.status!=='completed'||execution.responseStatusCode!==200)throw Error('Coach unavailable');const reply=JSON.parse(execution.responseBody);if(typeof reply.reply!=='string')throw Error('Invalid coach reply');return reply.reply;}};busy=true;lockView(true);paint();
  try{
-  user=await account.get();guest=JSON.parse(JSON.stringify(state));window.ASCEND_GOOGLE_PHOTO='';paint();
+  user=await account.get();window.dispatchEvent(new Event('ascend-account-changed'));guest=JSON.parse(JSON.stringify(state));window.ASCEND_GOOGLE_PHOTO='';paint();
   void googlePhoto(user.$id);
   await loadAccount();
  }catch(e){user=null;guest=null;busy=false;lockView(false);setStatus(e.code===401?(new URL(location.href).searchParams.get('login')==='failed'?'Google sign-in could not be completed. Retry in your browser; if it persists, check Google OAuth settings.':'Local mode · sign in to synchronize.'):'Cloud connection unavailable. Guest mode only; signed-in records are not loaded. Reconnect and reload.');}
 }
 async function onClick(e){const b=e.target.closest('button');if(!b)return;
  if(b.id==='cloud-in'){if(busy||!account)return;try{busy=true;paint();const nonce=crypto.randomUUID(),success=new URL(callbackURL),failure=new URL(callbackURL);failure.searchParams.set('failed','1');sessionStorage.setItem(pendingKey,JSON.stringify({nonce,created:Date.now()}));const result=await account.createOAuth2Token({provider:Appwrite.OAuthProvider.Google,success:success.href,failure:failure.href,state:nonce});if(result)location.assign(String(result));}catch(err){try{sessionStorage.removeItem(pendingKey)}catch{}busy=false;setStatus('Unable to start Google sign-in. Please retry.');}}
- if(b.id==='cloud-chip'&&user){if(!dlg.open)dlg.showModal();return;}if(b.id==='cloud-close'){dlg.close();return;}if(b.id==='cloud-profile'&&ready){dlg.close();go('profile');}
+ if(b.id==='cloud-chip'&&user){if(!dlg.open)dlg.showModal();return;}if(b.id==='cloud-close'){dlg.close();return;}if(b.id==='cloud-photo-edit'&&ready){dlg.close();window.ASCEND_PROFILE_PHOTO?.open();return;}if(b.id==='cloud-profile'&&ready){dlg.close();go('profile');}
  if(b.id==='cloud-sync'){if(ready)await sync(true);else if(user)await loadAccount();}
- if(b.id==='cloud-out'){if(busy)return;if(dirty&&!confirm('Unsynced account records remain in this browser. Sign out anyway?'))return;try{busy=true;paint();await account.deleteSession({sessionId:'current'});if(dlg.open)dlg.close();user=null;ready=false;window.ASCEND_GOOGLE_PHOTO='';state=guest||fresh();guest=null;base=null;dirty=false;conflict=false;queued=false;render();lockView(false);setStatus('Signed out. Local guest mode.');}catch(err){setStatus('Sign-out failed: '+err.message);}finally{busy=false;paint();}}
+ if(b.id==='cloud-out'){if(busy)return;if(dirty&&!confirm('Unsynced account records remain in this browser. Sign out anyway?'))return;try{busy=true;paint();await account.deleteSession({sessionId:'current'});if(dlg.open)dlg.close();user=null;ready=false;window.dispatchEvent(new Event('ascend-account-changed'));window.ASCEND_GOOGLE_PHOTO='';state=guest||fresh();guest=null;base=null;dirty=false;conflict=false;queued=false;render();lockView(false);setStatus('Signed out. Local guest mode.');}catch(err){setStatus('Sign-out failed: '+err.message);}finally{busy=false;paint();}}
 }
 panel.addEventListener('click',onClick);dlg.addEventListener('click',onClick);
 window.addEventListener('online',()=>{if(ready&&dirty&&!conflict)void sync();});

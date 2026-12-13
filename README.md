@@ -1,4 +1,4 @@
-# ASCEND v2.0.0-beta.4
+# ASCEND v2.0.0-beta.5
 
 Personal calisthenics and volleyball training dashboard. Open index.html in a browser. The site includes guided.js for 36 exercise demonstrations, timers and set logging; cloud.js and cloud-config.js provide optional Google OAuth and Appwrite synchronization. See APPWRITE-SETUP.md.
 
@@ -37,3 +37,6 @@ Featured Impeccable Fitness six-week personal tracker with self-selected date, s
 
 ## beta.4 — 3D avatar coach
 Optional procedural three-dimensional mesh with depth-sorted, shaded canvas rendering, rotatable view, selectable skin tone/hair/kit, optional local uploaded profile-photo decal, and idle motion with reduced-motion support. This is not 3D reconstruction from a photo or a body scan. Opt-in reported height/weight scaling is available for adults with age recorded; age also informs conservative coaching. Minors and users without a recorded adult age retain neutral proportions. The model does not infer body fat or muscle, and visual size is not linked to XP or fitness success. Settings and profile use existing private progress storage; no new external service or photo analysis. The coach uses the current assessment, recovery, journal and XP rules, offers preset questions and optional local English speech. It is not a generative AI model. Real-device visual quality, performance, accessibility and authentication testing remain outstanding.
+
+## beta.5 — profile and coach upgrades
+Centered circular profile photo with silhouette fallback; click photo in My Profile or the account dialog to change/remove/restore Google photo. Removal persists across sessions. Metric and imperial profile input, dashboard, weight history and distance benchmark displays convert to canonical cm/kg for storage. Avatar shape continues using canonical values. Photo-fitted face preview is experimental, local landmark-based, not a complete photorealistic head. Online chat UI is integrated, but its private Appwrite function is disabled pending API key, allowlist, budget and live testing. No provider call made.
