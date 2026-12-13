@@ -18,7 +18,7 @@ function coachInfo(){
  const recent=state.workouts.filter(w=>w.date>=dateKey(dayOffset(-6))&&w.date<=dateKey()).length;
  let msg,action,label;
  if(c?.pain){msg='Today, prioritize recovery. Stop movements that cause pain. Seek appropriate advice if symptoms are severe or persist.';action='wellness';label='Review readiness';}
- else if(!adult){msg=ageUnknown?'Record your adult age in My profile to enable the live avatar scan. For training, focus on comfortable movement and good technique.':'Focus on enjoyable movement, skills and recovery. The live avatar scan is available to adults.';action='wellness';label='Check in';}
+ else if(!adult){msg=ageUnknown?'Add your date of birth in My profile to enable the live avatar scan. For training, focus on comfortable movement and good technique.':'Focus on enjoyable movement, skills and recovery. The live avatar scan is available to adults.';action='wellness';label='Check in';}
  else if(!c){msg='How are you feeling today? Record sleep, energy and soreness before planning a session.';action='wellness';label='Check readiness';}
  else if(r?.mode==='light'){msg='A lighter day is appropriate. Rest or choose comfortable easy movement; skip strenuous skills and jumps.';action='wellness';label='Review recovery';}
  else if(!a){msg='Complete your training assessment so I can help select exercises that suit your ability, equipment and time.';action='coach';label='Complete assessment';}

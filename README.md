@@ -55,3 +55,6 @@ Primary tabs are Training, Coach, Home (center), Progress, Menu. Logo centered o
 
 ## beta.10 — approved profile redesign
 Reference-inspired centered circular photo, labeled profile rows, individual edit dialogs, metric/imperial preference, and collapsible weight history. Existing profile schema and records retained. No phone number collected or copied from the reference. Approved for release; automated regression checks passed. Actual signed-in browser and mobile device tests remain outstanding.
+
+## beta.11 preview — birth date, birthday greetings and measurement pickers
+Optional date of birth replaces age editing. Age is derived from the local calendar, while older age-only records remain compatible; no inferred birth date. Birthday greeting appears on Home on the recorded month/day while the app is open; Feb 29 greetings appear in leap years only. Optional birthday greeting preference. No push or email notification delivery. Height uses cm or separate feet/inches selectors and weight uses kg/lb selection; canonical cm/kg remain unchanged when switching units. Existing exact measurement values are included in selectors. Date of birth uses existing private profile sync and is not included in the AI coach context. Preview branch only, pending approval.
