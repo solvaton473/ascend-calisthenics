@@ -61,3 +61,5 @@ Optional date of birth replaces age editing. Age is derived from the local calen
 
 ## beta.12 preview — opt-in birthday email and Web Push
 Notification preferences in Menu, private account-specific rows, service worker handlers, scheduled delivery source and annual duplicate protection. Providers and signing keys pending; channels disabled. No delivery tests or paid messages. Preview only.
+
+Appwrite provider record and Web Push keys configured; provider credentials and live delivery test pending. Preview branch, all dispatch switches off.
