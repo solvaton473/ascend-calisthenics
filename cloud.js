@@ -80,8 +80,7 @@ async function boot(){
   user=await account.get();guest=JSON.parse(JSON.stringify(state));window.ASCEND_GOOGLE_PHOTO='';
   void googlePhoto(user.$id);
   await loadAccount();
- }catch(e){user=null;guest=null;lockView(false);setStatus(e.code===401?'Local mode · sign in to synchronize.':'Cloud connection unavailable. Local mode retained.');}
- finally{busy=false;paint();}
+ }catch(e){user=null;guest=null;busy=false;lockView(false);setStatus(e.code===401?'Local mode · sign in to synchronize.':'Cloud connection unavailable. Local mode retained.');}
 }
 panel.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
  if(b.id==='cloud-in'){try{const root=location.origin+location.pathname;account.createOAuth2Session({provider:Appwrite.OAuthProvider.Google,success:root+'?login=success#dashboard',failure:root+'?login=failed#dashboard'});}catch(err){setStatus('Google login failed: '+err.message);}}
