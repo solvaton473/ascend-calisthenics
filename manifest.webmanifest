@@ -1,0 +1,35 @@
+{
+  "id": "./",
+  "name": "ASCEND — Athlete Development",
+  "short_name": "ASCEND",
+  "description": "Calisthenics, guided workouts, camera rep counting and athlete progress.",
+  "start_url": "./#dashboard",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1B2326",
+  "theme_color": "#0E3B2E",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Guided workout",
+      "url": "./#guided"
+    },
+    {
+      "name": "Progress",
+      "url": "./#analytics"
+    }
+  ]
+}
