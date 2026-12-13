@@ -1,4 +1,4 @@
-# ASCEND v2.0.0-beta.8
+# ASCEND v2.0.0-beta.9
 
 Personal calisthenics and volleyball training dashboard. Open index.html in a browser. The site includes guided.js for 36 exercise demonstrations, timers and set logging; cloud.js and cloud-config.js provide optional Google OAuth and Appwrite synchronization. See APPWRITE-SETUP.md.
 
@@ -49,3 +49,6 @@ Illustration images load even while their containers are hidden. The standard pr
 
 ## beta.8 — one-frame full-body avatar fitting
 Adult opt-in camera or local photo capture uses MediaPipe Pose Landmarker IMAGE mode. Requires one complete front-facing upright pose with visible head, hands and feet. Frames are processed locally; camera stops after capture and on cancellation, page hiding, navigation or account change. Only two bounded unitless rig factors are saved after explicit apply, with existing private progress sync. Existing height/weight and avatar preferences remain intact. The rig adjusts estimated arm length and leg/torso proportions. It is not an exact body measurement, medical assessment, body-composition estimator or photorealistic full-body reconstruction. Device camera and model inference require live testing.
+
+## beta.9 — approved five-tab layout and live-scan-only coach
+Primary tabs are Training, Coach, Home (center), Progress, Menu. Logo centered on desktop and mobile. Home uses real journal data and a compact daily summary; detailed existing routes remain accessible from training, progress and Menu. Coach creates the stylized 3D fit exclusively from live camera frames; no file picker, face decal, photo-reference kit, alternate GLB import or manual appearance controls are loaded. Previous unmarked fits need a new live scan; account profile images and workout illustrations remain unchanged. Live fit saves two bounded rig factors plus a live-source marker; camera frames never saved or uploaded. Local training and voice coaching retained. Online AI remains disabled; no paid API calls made. Physical camera, signed-in browser and GitHub Pages publication still require verification.
