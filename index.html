@@ -4,8 +4,8 @@
 :root{--bg:#1B2326;--panel:#142b2b;--panel2:#0F4D46;--accent:#A8E063;--line:#35504e;--muted:#b0c5c1}.sidebar{background:linear-gradient(160deg,#0E3B2E,#112329 70%);overflow-y:auto}.brand{display:flex;flex-direction:column;gap:8px;align-items:center;letter-spacing:0}.brand-logo{display:block;width:min(100%,175px);height:auto}.brand small{font-size:7px;letter-spacing:.7px;white-space:nowrap;margin:0}.nav-label{margin-top:24px}.install-ascend{margin-top:15px;width:100%}.install-ascend[hidden]{display:none}.hero{background:radial-gradient(ellipse at 100% 0%,#28634b 0%,transparent 65%),linear-gradient(125deg,#0E3B2E,#17272a)}.primary{color:#10251b}.nav-item.active{background:#0F4D46}.progress span{background:var(--accent)}
 @media(max-width:760px){.sidebar{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;overflow:visible}.brand{align-items:flex-start;gap:3px}.brand-logo{width:112px}.brand small{font-size:6px;letter-spacing:.15px}.install-ascend{margin:0;width:auto;white-space:nowrap}.sidebar nav{position:fixed;bottom:0;left:0;right:0;z-index:10;margin:0;background:#0E3B2E;border-top:1px solid #35504e;display:flex;overflow-x:auto;gap:4px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));scrollbar-width:thin}.nav-item{min-width:78px;min-height:54px;display:flex;flex-direction:column;justify-content:center;gap:3px;margin:0;padding:5px;font-size:10px;white-space:nowrap}.nav-icon{width:auto;font-size:19px}main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}button,input,select{min-height:42px}input,select,textarea{font-size:16px}.guide-controls button{min-height:44px}.hero .secondary{margin-top:8px}dialog{max-width:96vw}#quick-log{white-space:nowrap;font-size:12px;padding:8px 10px}}
 </style></head><body>
-<aside class="sidebar"><a class="brand" href="#dashboard"><img class="brand-logo" src="assets/ascend-logo.svg" alt="ASCEND"><small>TRAIN / DEVELOP / TRACK / ELEVATE</small></a><div class="nav-label">TRAINING SPACE</div><nav id="nav" aria-label="Main navigation"></nav><div class="sidebar-bottom"><span class="status-dot"></span> Personal workspace <small>Guest or private cloud records</small><div class="version">SOLVATON · v2.0.0-beta.11</div></div></aside>
-<main><header><div><div class="eyebrow" id="today"></div><h1 id="page-title">Dashboard</h1></div><button class="primary" id="quick-log">＋ Log workout</button></header><div id="notice" role="status" hidden></div><section id="view"></section><footer>ASCEND / Build strength. Earn every progression. <span>Personal training companion · v2.0.0-beta.11</span></footer></main>
+<aside class="sidebar"><a class="brand" href="#dashboard"><img class="brand-logo" src="assets/ascend-logo.svg" alt="ASCEND"><small>TRAIN / DEVELOP / TRACK / ELEVATE</small></a><div class="nav-label">TRAINING SPACE</div><nav id="nav" aria-label="Main navigation"></nav><div class="sidebar-bottom"><span class="status-dot"></span> Personal workspace <small>Guest or private cloud records</small><div class="version">SOLVATON · v2.0.0-beta.12</div></div></aside>
+<main><header><div><div class="eyebrow" id="today"></div><h1 id="page-title">Dashboard</h1></div><button class="primary" id="quick-log">＋ Log workout</button></header><div id="notice" role="status" hidden></div><section id="view"></section><footer>ASCEND / Build strength. Earn every progression. <span>Personal training companion · v2.0.0-beta.12</span></footer></main>
 <dialog id="dialog"><form id="workout-form"><div class="dialog-head"><div><div class="eyebrow">TRAINING JOURNAL</div><h2>Log workout</h2></div><button type="button" class="ghost" id="close-dialog" aria-label="Close">✕</button></div><div class="form-grid"><label>Date<input name="date" type="date" required></label><label>Session<select name="session"><option>Full body</option><option>Upper push</option><option>Upper pull</option><option>Lower body</option><option>Skills & core</option><option>Volleyball</option><option>Mobility / recovery</option></select></label><label>Duration (minutes)<input name="minutes" type="number" min="1" max="300" required value="45"></label><label>Effort (1–10)<input name="effort" type="number" min="1" max="10" value="6" required></label></div><h3>Exercises performed</h3><p class="muted">Record each exercise, sets, reps or seconds per set. Use multiple entries for different sets.</p><div id="exercise-rows"></div><button class="secondary" id="add-exercise" type="button">＋ Add exercise</button><label>Notes<textarea name="notes" maxlength="1000" rows="3" placeholder="Technique, recovery, how you felt…"></textarea></label><div class="dialog-actions"><button class="secondary" type="button" id="cancel-dialog">Cancel</button><button class="primary" type="submit">Save workout</button></div></form></dialog>
 <script>'use strict';
 const phases=[
@@ -97,19 +97,20 @@ document.addEventListener('change',async e=>{let t=e.target;if(t.dataset.goal){s
 document.addEventListener('submit',e=>{let f=e.target;if(f.id==='settings-form'){e.preventDefault();let d=new FormData(f);state.name=d.get('name').trim()||'Athlete';state.weeklyTarget=+d.get('target');change('Preferences saved.');}if(f.id==='metric-form'){e.preventDefault();let d=new FormData(f);if(d.get('date')>dateKey()){notice('Benchmark dates cannot be in the future.');return}let def=metricDefs.find(m=>m[0]===d.get('name'));state.metrics.push({id:uid(),date:d.get('date'),name:def[0],unit:def[1],value:fromMeasure(+d.get('value'),def[1])});change('Benchmark saved.');}});
 window.addEventListener('hashchange',()=>{$('#notice').hidden=true;render();});render();
 </script>
-<script defer src="pose.js?v=2.0.0-beta.11"></script>
-<script defer src="voice.js?v=2.0.0-beta.11"></script>
-<script defer src="guided.js?v=2.0.0-beta.11"></script>
-<script defer src="profile.js?v=2.0.0-beta.11"></script>
-<script defer src="evolution.js?v=2.0.0-beta.11"></script>
-<script defer src="media.js?v=2.0.0-beta.11"></script>
-<script defer src="challenges.js?v=2.0.0-beta.11"></script>
-<script defer src="coach-chat.js?v=2.0.0-beta.11"></script>
-<script defer src="body-scan.js?v=2.0.0-beta.11"></script>
-<script defer src="avatar.js?v=2.0.0-beta.11"></script>
-<script defer src="layout.js?v=2.0.0-beta.11"></script>
-<script defer src="cloud-config.js?v=2.0.0-beta.11"></script>
+<script defer src="pose.js?v=2.0.0-beta.12"></script>
+<script defer src="voice.js?v=2.0.0-beta.12"></script>
+<script defer src="guided.js?v=2.0.0-beta.12"></script>
+<script defer src="profile.js?v=2.0.0-beta.12"></script>
+<script defer src="evolution.js?v=2.0.0-beta.12"></script>
+<script defer src="media.js?v=2.0.0-beta.12"></script>
+<script defer src="challenges.js?v=2.0.0-beta.12"></script>
+<script defer src="coach-chat.js?v=2.0.0-beta.12"></script>
+<script defer src="body-scan.js?v=2.0.0-beta.12"></script>
+<script defer src="avatar.js?v=2.0.0-beta.12"></script>
+<script defer src="layout.js?v=2.0.0-beta.12"></script>
+<script defer src="notifications.js?v=2.0.0-beta.12"></script>
+<script defer src="cloud-config.js?v=2.0.0-beta.12"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
-<script defer src="cloud.js?v=2.0.0-beta.11"></script>
-<script defer src="mobile.js?v=2.0.0-beta.11"></script>
+<script defer src="cloud.js?v=2.0.0-beta.12"></script>
+<script defer src="mobile.js?v=2.0.0-beta.12"></script>
 </body></html>

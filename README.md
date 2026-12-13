@@ -58,3 +58,6 @@ Reference-inspired centered circular photo, labeled profile rows, individual edi
 
 ## beta.11 — birth date, birthday greetings and measurement pickers
 Optional date of birth replaces age editing. Age is derived from the local calendar, while older age-only records remain compatible; no inferred birth date. Birthday greeting appears on Home on the recorded month/day while the app is open; Feb 29 greetings appear in leap years only. Optional birthday greeting preference. No push or email notification delivery. Height uses cm or separate feet/inches selectors and weight uses kg/lb selection; canonical cm/kg remain unchanged when switching units. Existing exact measurement values are included in selectors. Date of birth uses existing private profile sync and is not included in the AI coach context. Approved for release; automated regression checks passed. Signed-in browser and physical-device tests remain outstanding.
+
+## beta.12 preview — opt-in birthday email and Web Push
+Notification preferences in Menu, private account-specific rows, service worker handlers, scheduled delivery source and annual duplicate protection. Providers and signing keys pending; channels disabled. No delivery tests or paid messages. Preview only.
