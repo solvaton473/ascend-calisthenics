@@ -32,7 +32,7 @@ function readCache(){try{const x=JSON.parse(localStorage.getItem(key()));return 
 function params(){return {databaseId:config.databaseId,tableId:config.tableId,rowId:user.$id};}
 async function getRemote(){try{return await db.getRow(params());}catch(e){if(e.code===404&&['row_not_found','document_not_found'].includes(e.type))return null;throw e;}}
 function decode(row){const s=JSON.parse(row.payload);if(!valid(s))throw Error('Invalid cloud data; no data overwritten.');return s;}
-const hasData=s=>s.workouts.length||s.metrics.length||Object.keys(s.goals).length||Object.keys(s.skills).length||!!s.profile||!!s.evolution||!!s.challenge||s.name!=='Athlete'||s.weeklyTarget!==3;
+const hasData=s=>s.workouts.length||s.metrics.length||Object.keys(s.goals).length||Object.keys(s.skills).length||!!s.profile||!!s.evolution||!!s.challenge||!!s.avatar||s.name!=='Athlete'||s.weeklyTarget!==3;
 function loadRow(row){state=decode(row);base=row.$updatedAt;dirty=false;conflict=false;cache();render();}
 function setStatus(s){status=s;paint();}
 async function sync(manual=false){
