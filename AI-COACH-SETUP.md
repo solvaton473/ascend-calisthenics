@@ -3,3 +3,6 @@ Function ascend-ai-coach is disabled with no execute permissions. Node 22 entryp
 
 ## Prepared pilot configuration
 Appwrite project Ascend; function ascend-ai-coach; deployment 6b1f0521300cf5b94409 (build ready, not activated). OPENAI_MODEL=gpt-5.4-mini, COACH_DAILY_LIMIT=10, COACH_ACTIVE=false are configured. Owner must add OPENAI_API_KEY as a function-level secret and COACH_ALLOWED_USERS as approved Appwrite user IDs. Use a dedicated API project, enforce a spending cap, restrict model access, and redeploy after changes. Keep disabled until activation, permissions, authentication, quota and provider response have been tested. The client switch remains false.
+
+## Current activation state
+API secret exists and is marked Secret. Owner-only execution role and allowlist configured. Daily maximum remains 10. COACH_ACTIVE=false and function disabled; the previous activation deployment was blocked. Do not bypass the block or share secrets. Owner must review API billing, then use the console to update COACH_ACTIVE and redeploy/activate; verify owner-only permissions before enabling execution. Test an authenticated synthetic fitness question before enabling the browser switch. If any test fails, disable the function and restore COACH_ACTIVE=false. No real provider response has been verified.

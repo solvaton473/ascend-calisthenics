@@ -1,4 +1,4 @@
-# ASCEND v2.0.0-beta.6
+# ASCEND v2.0.0-beta.7
 
 Personal calisthenics and volleyball training dashboard. Open index.html in a browser. The site includes guided.js for 36 exercise demonstrations, timers and set logging; cloud.js and cloud-config.js provide optional Google OAuth and Appwrite synchronization. See APPWRITE-SETUP.md.
 
@@ -43,3 +43,6 @@ Centered circular profile photo with silhouette fallback; click photo in My Prof
 
 ## beta.6 — realistic model preview and AI pilot build
 Private GLB viewer under Avatar coach accepts bounded, self-contained glTF 2.0 models with embedded images and supported material extensions. External model resource references rejected. Renderer downloads on demand; model kept in memory and cleared on account change or page exit. Imported models are not reconstructed, reshaped or lip-synced automatically. Local front-face fitting remains separate. AI function build ready, disabled and not activated; API key, approved users, budget and live tests required.
+
+## beta.7 — release hardening
+Illustration images load even while their containers are hidden. The standard procedural avatar has a simple speech-driven mouth motion while local speech plays (not phoneme-accurate lip synchronization); reduced motion and disabled motion remain respected. Six-view local reference kit supports preparing images for an external full-head reconstruction; no reconstruction or upload occurs. Imported GLB models and photo-fitted surfaces remain separate. Online AI remains disabled, owner-only permissions and secret exist; manual console redeployment and authenticated provider testing remain required. Physical-device and GitHub Pages visual tests pending.
