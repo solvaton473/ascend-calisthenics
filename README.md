@@ -1,4 +1,4 @@
-# ASCEND v2.0.0-beta.5
+# ASCEND v2.0.0-beta.6
 
 Personal calisthenics and volleyball training dashboard. Open index.html in a browser. The site includes guided.js for 36 exercise demonstrations, timers and set logging; cloud.js and cloud-config.js provide optional Google OAuth and Appwrite synchronization. See APPWRITE-SETUP.md.
 
@@ -40,3 +40,6 @@ Optional procedural three-dimensional mesh with depth-sorted, shaded canvas rend
 
 ## beta.5 — profile and coach upgrades
 Centered circular profile photo with silhouette fallback; click photo in My Profile or the account dialog to change/remove/restore Google photo. Removal persists across sessions. Metric and imperial profile input, dashboard, weight history and distance benchmark displays convert to canonical cm/kg for storage. Avatar shape continues using canonical values. Photo-fitted face preview is experimental, local landmark-based, not a complete photorealistic head. Online chat UI is integrated, but its private Appwrite function is disabled pending API key, allowlist, budget and live testing. No provider call made.
+
+## beta.6 — realistic model preview and AI pilot build
+Private GLB viewer under Avatar coach accepts bounded, self-contained glTF 2.0 models with embedded images and supported material extensions. External model resource references rejected. Renderer downloads on demand; model kept in memory and cleared on account change or page exit. Imported models are not reconstructed, reshaped or lip-synced automatically. Local front-face fitting remains separate. AI function build ready, disabled and not activated; API key, approved users, budget and live tests required.
