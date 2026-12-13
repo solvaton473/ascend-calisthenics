@@ -1,4 +1,4 @@
-# ASCEND v1.1.0
+# ASCEND v1.2.0
 
 Personal calisthenics and volleyball training dashboard. Open index.html in a browser. The site includes guided.js for 36 exercise demonstrations, timers and set logging; cloud.js and cloud-config.js provide optional Google OAuth and Appwrite synchronization. See APPWRITE-SETUP.md.
 
@@ -12,3 +12,6 @@ Progress at your own pace and account for volleyball workload. Advanced skills m
 
 ## Guided training
 Select Guided workout to run a full phase or a single exercise. Illustrations are simplified schematics, not real-time form analysis. Record actual reps/seconds and save the completed session to your journal.
+
+## Motion Lab
+Cel-shaded anime-inspired vector exercise demonstrations, adjustable pacing, 15-second breaks between different exercises, longer adjustable between-set rests, pause or extend recovery, and automatic next-set starts. Confirm actual repetitions and holds; the player does not detect physical movement. Short breaks are optional and can be extended for demanding movements.
