@@ -1,4 +1,4 @@
-# ASCEND v2.0.0-beta.7
+# ASCEND v2.0.0-beta.8
 
 Personal calisthenics and volleyball training dashboard. Open index.html in a browser. The site includes guided.js for 36 exercise demonstrations, timers and set logging; cloud.js and cloud-config.js provide optional Google OAuth and Appwrite synchronization. See APPWRITE-SETUP.md.
 
@@ -46,3 +46,6 @@ Private GLB viewer under Avatar coach accepts bounded, self-contained glTF 2.0 m
 
 ## beta.7 — release hardening
 Illustration images load even while their containers are hidden. The standard procedural avatar has a simple speech-driven mouth motion while local speech plays (not phoneme-accurate lip synchronization); reduced motion and disabled motion remain respected. Six-view local reference kit supports preparing images for an external full-head reconstruction; no reconstruction or upload occurs. Imported GLB models and photo-fitted surfaces remain separate. Online AI remains disabled, owner-only permissions and secret exist; manual console redeployment and authenticated provider testing remain required. Physical-device and GitHub Pages visual tests pending.
+
+## beta.8 — one-frame full-body avatar fitting
+Adult opt-in camera or local photo capture uses MediaPipe Pose Landmarker IMAGE mode. Requires one complete front-facing upright pose with visible head, hands and feet. Frames are processed locally; camera stops after capture and on cancellation, page hiding, navigation or account change. Only two bounded unitless rig factors are saved after explicit apply, with existing private progress sync. Existing height/weight and avatar preferences remain intact. The rig adjusts estimated arm length and leg/torso proportions. It is not an exact body measurement, medical assessment, body-composition estimator or photorealistic full-body reconstruction. Device camera and model inference require live testing.

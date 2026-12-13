@@ -1,6 +1,6 @@
 'use strict';
-const CACHE='ascend-mobile-2.0.0-beta.7',scope=self.registration.scope;
-const STATIC=['index.html','offline.html','manifest.webmanifest','assets/ascend-logo.svg','assets/icon.svg','assets/icon-192.png','assets/icon-512.png',...['pose','voice','guided','profile','evolution','media','challenges','face','coach-chat','real-model','capture','avatar','cloud-config','cloud','mobile'].map(n=>n+'.js?v=2.0.0-beta.7')].map(p=>new URL(p,scope).href);
+const CACHE='ascend-mobile-2.0.0-beta.8',scope=self.registration.scope;
+const STATIC=['index.html','offline.html','manifest.webmanifest','assets/ascend-logo.svg','assets/icon.svg','assets/icon-192.png','assets/icon-512.png',...['pose','voice','guided','profile','evolution','media','challenges','face','coach-chat','real-model','capture','body-scan','avatar','cloud-config','cloud','mobile'].map(n=>n+'.js?v=2.0.0-beta.8')].map(p=>new URL(p,scope).href);
 const ROOT=new URL('./',scope).href,INDEX=new URL('index.html',scope).href;
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(c=>c.addAll(STATIC.map(u=>new Request(u,{cache:'reload',credentials:'omit'}))))));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('ascend-mobile-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
