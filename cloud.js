@@ -31,7 +31,7 @@ function readCache(){try{const x=JSON.parse(localStorage.getItem(key()));return 
 function params(){return {databaseId:config.databaseId,tableId:config.tableId,rowId:user.$id};}
 async function getRemote(){try{return await db.getRow(params());}catch(e){if(e.code===404&&['row_not_found','document_not_found'].includes(e.type))return null;throw e;}}
 function decode(row){const s=JSON.parse(row.payload);if(!valid(s))throw Error('Invalid cloud data; no data overwritten.');return s;}
-const hasData=s=>s.workouts.length||s.metrics.length||Object.keys(s.goals).length||Object.keys(s.skills).length||!!s.profile||s.name!=='Athlete'||s.weeklyTarget!==3;
+const hasData=s=>s.workouts.length||s.metrics.length||Object.keys(s.goals).length||Object.keys(s.skills).length||!!s.profile||!!s.evolution||s.name!=='Athlete'||s.weeklyTarget!==3;
 function loadRow(row){state=decode(row);base=row.$updatedAt;dirty=false;conflict=false;cache();render();}
 function setStatus(s){status=s;paint();}
 async function sync(manual=false){
@@ -77,14 +77,14 @@ async function loadAccount(){
 }
 async function boot(){
  if(!configured){setStatus('Local mode · Appwrite project not configured yet.');return;}
- if(!window.Appwrite){setStatus('Cloud SDK unavailable. Local mode remains available.');return;}
+ if(!window.Appwrite){setStatus('Cloud SDK unavailable. Guest mode only; signed-in records are not loaded. Reconnect and reload before signing in.');return;}
  const client=new Appwrite.Client().setEndpoint(config.endpoint).setProject(config.projectId);
  account=new Appwrite.Account(client);db=new Appwrite.TablesDB(client);busy=true;lockView(true);paint();
  try{
   user=await account.get();guest=JSON.parse(JSON.stringify(state));window.ASCEND_GOOGLE_PHOTO='';
   void googlePhoto(user.$id);
   await loadAccount();
- }catch(e){user=null;guest=null;busy=false;lockView(false);setStatus(e.code===401?'Local mode · sign in to synchronize.':'Cloud connection unavailable. Local mode retained.');}
+ }catch(e){user=null;guest=null;busy=false;lockView(false);setStatus(e.code===401?'Local mode · sign in to synchronize.':'Cloud connection unavailable. Guest mode only; signed-in records are not loaded. Reconnect and reload.');}
 }
 panel.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
  if(b.id==='cloud-in'){if(busy)return;try{const root=location.origin+location.pathname;account.createOAuth2Session({provider:Appwrite.OAuthProvider.Google,success:root+'?login=success#dashboard',failure:root+'?login=failed#dashboard'});}catch(err){setStatus('Google login failed: '+err.message);}}

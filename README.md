@@ -1,4 +1,4 @@
-# ASCEND v1.7.0
+# ASCEND v2.0.0-beta.1
 
 Personal calisthenics and volleyball training dashboard. Open index.html in a browser. The site includes guided.js for 36 exercise demonstrations, timers and set logging; cloud.js and cloud-config.js provide optional Google OAuth and Appwrite synchronization. See APPWRITE-SETUP.md.
 
@@ -21,3 +21,10 @@ In a supported guided rep exercise, choose Enable camera and grant browser permi
 
 ## v1.7.0 — Reliability and voice coaching
 Optional local English speech synthesis announces paced repetitions, exercise changes and recovery countdowns. Voice availability depends on device/browser; no microphone or remote speech service is used. Hidden tabs pause workout/rest timers and stop the camera. Camera tracking requires higher landmark visibility. Cloud sync validates snapshots and offers local/cloud backup exports before an explicitly confirmed conflicting overwrite. This is not an atomic cross-device conflict-resolution system. Real browser, Google OAuth, cross-device synchronization, camera calibration and installed PWA tests remain outstanding.
+
+## Evolution release
+- v1.8 scope: rule-based assessment, daily readiness check-in, conservative adapted sessions, equipment filtering, adjustable rest, custom workouts. No generative AI or medical recommendations.
+- v1.9 scope: seven ranks, derived XP capped per training day, six achievement badges, 28-day comparison and CSV. No standardized athletic performance index or avatar customization yet.
+- v2.0 beta: specialized session templates and cached guest-mode workout shell after successful service-worker installation. Account access after offline reload is not supported; guest records are separate, and can be imported on a new cloud profile with confirmation. No native store builds, paid subscriptions or billing.
+- v3.0 foundation: private coach workspace (aliases, session planning, attendance selections, JSON export). Not shared accounts, a multi-user team system, public community, challenges, or wearable integration.
+All new profile data uses the existing private snapshot row. Do not enter sensitive third-party information. Real-device, OAuth, cloud conflict, offline install, and browser acceptance tests remain necessary.

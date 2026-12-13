@@ -1,11 +1,13 @@
 'use strict';
-const CACHE='ascend-mobile-1.6.0';
-const OFFLINE=new URL('offline.html',self.registration.scope).href;
-self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.add(OFFLINE))));
+const CACHE='ascend-mobile-2.0.0-beta.1',scope=self.registration.scope;
+const STATIC=['index.html','offline.html','manifest.webmanifest','assets/ascend-logo.svg','assets/icon.svg','assets/icon-192.png','assets/icon-512.png',...['pose','voice','guided','profile','evolution','cloud-config','cloud','mobile'].map(n=>n+'.js?v=2.0.0-beta.1')].map(p=>new URL(p,scope).href);
+const ROOT=new URL('./',scope).href,INDEX=new URL('index.html',scope).href;
+self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(c=>c.addAll(STATIC.map(u=>new Request(u,{cache:'reload',credentials:'omit'}))))));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('ascend-mobile-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',event=>{
- const url=new URL(event.request.url);
- // Never intercept Appwrite, OAuth, model downloads or non-navigation requests.
- if(event.request.method!=='GET'||event.request.mode!=='navigate'||url.origin!==self.location.origin||!url.href.startsWith(self.registration.scope))return;
- event.respondWith(fetch(event.request).catch(()=>caches.match(OFFLINE).then(r=>r||Response.error())));
+ const u=new URL(event.request.url);
+ if(event.request.method!=='GET'||u.origin!==self.location.origin)return;
+ // No caching of account data, OAuth redirects, camera models, or external SDKs.
+ if(event.request.mode==='navigate'&&!u.search&&[ROOT,INDEX].includes(u.href)){event.respondWith(fetch(event.request).catch(()=>caches.open(CACHE).then(c=>c.match(INDEX)).then(r=>r||Response.error())));return;}
+ if(STATIC.includes(u.href)&&u.href!==INDEX){event.respondWith(fetch(event.request).catch(()=>caches.open(CACHE).then(c=>c.match(u.href)).then(r=>r||Response.error())));}
 });

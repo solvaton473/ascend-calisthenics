@@ -8,7 +8,7 @@ const equipment={
 const gear=[['support','Stable raised support'],['bar','Rated pull-up bar'],['lowbar','Secure low row bar'],['dips','Stable parallel bars'],['wall','Clear wall + safe exit'],['anchor','Secure Nordic ankle anchor']];
 const goalNames=['Foundation strength','Calisthenics skills','Volleyball performance','General conditioning','Recovery'];
 const defaults=()=>({assessment:null,checkins:[],routines:[],team:{name:'',members:[],sessions:[]}});
-const extra=()=>({...defaults(),...(state.evolution||{})});
+const extra=()=>JSON.parse(JSON.stringify({...defaults(),...(state.evolution||{})}));
 const today=()=>dateKey();
 const num=(v,min,max)=>typeof v==='number'&&Number.isFinite(v)&&v>=min&&v<=max;
 const textOk=(v,n)=>typeof v==='string'&&v.length<=n;
@@ -38,7 +38,7 @@ function suggested(a,c,phase=0){
  if(level>=1&&a.goal==='Calisthenics skills'&&available('Pike push-up',a))rows.push(row('Pike push-up',1,5));
  if(a.goal==='Volleyball performance'&&r.mode==='normal'&&a.squat>=20){rows.unshift(row('Squat jumps',2,3));rows.push(row('Single-leg calf raise',sets,10));}
  rows=rows.filter(x=>available(x.name,a)).slice(0,a.minutes<=20?3:a.minutes<=35?5:7);if(!rows.length)rows=[row('Bodyweight squat',1,5)];
- return {rows,rest,why:'Conservative plan based on your assessment, equipment, available time and readiness. Session length is an estimate; allow warm-up and recovery time.'};
+ return {rows,rest,why:'Conservative plan based on your assessment, equipment, available time and readiness. Unavailable equipment-dependent moves are omitted; no substitute is claimed equivalent. Session length is an estimate; allow warm-up and recovery time.'};
 }
 const target=r=>r.sets+' × '+r.amount+(r.unit==='sec'?' sec':'')+(/^(Bulgarian|Assisted pistol|Pistol squat|Single-leg calf)/.test(r.name)?' / leg':/^(Archer|One-arm|Side plank)/.test(r.name)?' / side':'');
 const runRows=(rows,rest=90,session='Full body')=>{if(!rows.length||!rows.every(rowOk))return notice('No valid exercises to start.');if(checkin(extra())?.pain)return notice('Today’s check-in reports pain. Rest or seek appropriate advice rather than starting a suggested session.');if(!window.ASCEND_GUIDED)return notice('Guided player unavailable.');window.ASCEND_GUIDED.start(rows.map(r=>[r.name,target(r)]),session,rest);};
@@ -50,7 +50,7 @@ function routines(){const e=extra();return card(section('Specialized programmes'
 function progress(s){
  const dates=new Set(s.workouts.filter(w=>w.date<=today()&&w.exercises.length).map(w=>w.date));const weeks=new Set([...dates].map(d=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()-((x.getDay()+6)%7));return dateKey(x);}));
  const milestones=phases.reduce((n,p,i)=>n+p.goals.filter((_,j)=>s.goals[i+'-'+j]===true).length,0),skills=trees.reduce((n,t,i)=>n+t[1].filter((_,j)=>s.skills[i+'-'+j]===true).length,0);
- const xp=dates.size*25+weeks.size*20+milestones*60+skills*30;const ranks=['Rookie','Challenger','Warrior','Elite','Master','Legend','Ascendant'],bounds=[0,250,750,1500,3000,5500,9000];let i=bounds.findLastIndex(x=>xp>=x);return {xp,rank:ranks[i],next:bounds[i+1]||null,base:bounds[i],days:dates.size,weeks:weeks.size,milestones,skills};
+ const xp=dates.size*25+weeks.size*20+milestones*60+skills*30;const ranks=['Rookie','Challenger','Warrior','Elite','Master','Legend','Ascendant'],bounds=[0,250,750,1500,3000,5500,9000];let i=bounds.reduce((j,x,k)=>xp>=x?k:j,0);return {xp,rank:ranks[i],next:bounds[i+1]||null,base:bounds[i],days:dates.size,weeks:weeks.size,milestones,skills};
 }
 function windowStats(days,offset=0){const start=dateKey(dayOffset(-(days-1+offset))),end=dateKey(dayOffset(-offset));const w=state.workouts.filter(x=>x.date>=start&&x.date<=end);return {sessions:w.length,minutes:w.reduce((a,x)=>a+x.minutes,0),reps:w.reduce((a,x)=>a+x.exercises.reduce((n,z)=>n+(z.unit==='reps'?z.amount*z.sets:0),0),0),days:new Set(w.map(x=>x.date)).size};}
 function achievements(){const p=progress(state),percent=p.next?Math.round((p.xp-p.base)/(p.next-p.base)*100):100,badges=[['First Steps',p.days>=1],['Consistency',p.weeks>=4],['Milestone',p.milestones>=5],['Skill Builder',p.skills>=5],['Dedicated Athlete',p.days>=30],['Roadmap Complete',p.milestones===all]];return card('<div class="eyebrow">ATHLETE RANK · '+esc(p.rank)+'</div><h2>'+p.xp.toLocaleString()+' XP</h2>'+bar(percent)+'<p class="muted">'+(p.next?p.next-p.xp+' XP to next rank':'Highest rank reached')+' · One training-day reward, not a reward for excess volume.</p><div class="grid stats">'+stat('Training days',p.days,'Unique logged dates')+stat('Active weeks',p.weeks,'Consistency')+stat('Milestones',p.milestones,'Self-confirmed')+stat('Skill steps',p.skills,'Self-confirmed')+'</div>')+card(section('Achievements')+badges.map(([n,ok])=>'<div class="entry row"><b>'+esc(n)+'</b><span class="tag '+(ok?'':'neutral')+'">'+(ok?'Unlocked':'Not yet')+'</span></div>').join('')+'<p class="muted">XP is derived from your current journal and milestones; deleting entries can change it. No public leaderboard or pressure to train daily.</p>');}
