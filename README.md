@@ -1,4 +1,4 @@
-# ASCEND v2.0.0-beta.1
+# ASCEND v2.0.0-beta.2
 
 Personal calisthenics and volleyball training dashboard. Open index.html in a browser. The site includes guided.js for 36 exercise demonstrations, timers and set logging; cloud.js and cloud-config.js provide optional Google OAuth and Appwrite synchronization. See APPWRITE-SETUP.md.
 
@@ -28,3 +28,6 @@ Optional local English speech synthesis announces paced repetitions, exercise ch
 - v2.0 beta: specialized session templates and cached guest-mode workout shell after successful service-worker installation. Account access after offline reload is not supported; guest records are separate, and can be imported on a new cloud profile with confirmation. No native store builds, paid subscriptions or billing.
 - v3.0 foundation: private coach workspace (aliases, session planning, attendance selections, JSON export). Not shared accounts, a multi-user team system, public community, challenges, or wearable integration.
 All new profile data uses the existing private snapshot row. Do not enter sensitive third-party information. Real-device, OAuth, cloud conflict, offline install, and browser acceptance tests remain necessary.
+
+## Account consistency update
+Google sign-in uses a same-tab, one-time OAuth token callback with random state and expiry checking. Callback credentials are removed from the address bar before loading the SDK. A successful account session replaces the sign-in button with a SolvaHub-style circular avatar/name account chip, account dialog, email, profile, sync and logout controls. Appwrite Avatars provides the provider image where available; custom profile images and initials remain fallbacks. Login requires network access. Real Google consent and cross-device testing are still required.

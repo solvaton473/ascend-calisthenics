@@ -3,27 +3,28 @@
 (()=>{
 const config=window.ASCEND_CLOUD||{},configured=!!(config.endpoint&&config.projectId&&config.databaseId&&config.tableId);
 const originalSave=save;let account,db,user=null,base=null,dirty=false,busy=false,ready=false,guest=null,queued=false,conflict=false;
-const panel=document.createElement('div');panel.id='cloud-account';panel.className='panel';panel.style.cssText='margin:0 0 16px;padding:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap';document.querySelector('main header').after(panel);
+const panel=document.createElement('div');panel.id='cloud-account';panel.className='ascend-account';
+const header=document.querySelector('main header'),actions=document.createElement('div');actions.className='ascend-header-actions';const quick=document.getElementById('quick-log');quick.before(actions);actions.append(quick,panel);
+const statusLine=document.createElement('p');statusLine.className='ascend-account-status muted mini';statusLine.setAttribute('role','status');header.after(statusLine);
+const dlg=document.createElement('dialog');dlg.id='ascend-account-dialog';dlg.setAttribute('aria-label','My account');document.body.append(dlg);
+const css=document.createElement('style');css.textContent='.ascend-header-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}.ascend-account{display:flex;align-items:center}.ascend-user-chip{display:flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;max-width:235px;border:1px solid #48745f;border-radius:40px;background:#0E3B2E;color:#f4f6f4;text-align:left;min-height:44px}.ascend-user-chip .athlete-avatar{width:40px!important;height:40px!important;font-size:14px;background:#A8E063;color:#0E3B2E}.ascend-user-name{display:block;max-width:142px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:750;font-size:14px}.ascend-user-role{display:block;font-size:10px;color:#A8E063}.ascend-account-status{margin:-5px 0 12px;overflow-wrap:anywhere}.ascend-account-status[hidden]{display:none}.ascend-profile-row{display:flex;align-items:center;gap:12px;margin:16px 0}.ascend-profile-row>div{min-width:0;overflow-wrap:anywhere}.ascend-account-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}#ascend-account-dialog{width:min(440px,94vw)}@media(max-width:640px){.ascend-header-actions{gap:5px}.ascend-user-chip{max-width:150px;padding:3px 7px 3px 3px;gap:5px}.ascend-user-chip .athlete-avatar{width:34px!important;height:34px!important}.ascend-user-name{font-size:12px;max-width:78px}.ascend-account .primary{font-size:12px;padding:8px}.ascend-header-actions #quick-log{font-size:11px}}';document.head.append(css);
+const pendingKey='ascend.oauth.pending.v1';const callbackURL=new URL('auth-callback.html',location.href);callbackURL.search='';callbackURL.hash='';
+
 let status='Checking account…';
 function paint(){
  const pic=user&&ready?athleteProfile().photo||window.ASCEND_GOOGLE_PHOTO||'':window.ASCEND_GOOGLE_PHOTO||'';
- const display=user?(ready?state.name:user.name||user.email):'ASCEND cloud account';
- panel.innerHTML=(user?profileAvatar(display,pic,56):'')+'<div style="flex:1;min-width:170px"><b>'+esc(display)+'</b>'+(user?'<div class="muted mini">'+esc(user.email||'Google account')+'</div>':'')+'<div class="muted mini" role="status">'+esc(status)+'</div></div>'+(user?'<button class="secondary" id="cloud-profile" '+(!ready?'disabled':'')+'>My profile</button><button class="secondary" id="cloud-sync" '+(busy?'disabled':'')+'>'+(ready?'Sync now':'Retry storage')+'</button><button class="ghost" id="cloud-out" '+(busy?'disabled':'')+'>Log out</button>':configured?'<button class="primary" id="cloud-in" '+(!account||busy?'disabled':'')+'>Continue with Google</button>':'<a href="https://github.com/solvaton473/ascend-calisthenics/blob/main/APPWRITE-SETUP.md" target="_blank" rel="noopener noreferrer">Cloud setup instructions</a>');
+ const display=user?(ready&&state.name!=='Athlete'?state.name:user.name||user.email||'Athlete'):'ASCEND';
+ panel.innerHTML=user?'<button type="button" class="ascend-user-chip" id="cloud-chip" aria-haspopup="dialog" aria-label="Open account for '+esc(display)+'" title="'+esc(display)+'">'+profileAvatar(display,pic,40)+'<span><span class="ascend-user-name">'+esc(display)+'</span><small class="ascend-user-role">Athlete</small></span><span aria-hidden="true">⌄</span></button>':configured?'<button type="button" class="primary" id="cloud-in" '+(!account||busy?'disabled':'')+'>Sign in with Google</button>':'<a href="https://github.com/solvaton473/ascend-calisthenics/blob/main/APPWRITE-SETUP.md">Cloud setup</a>';
+ statusLine.textContent=status;statusLine.hidden=!!user&&ready&&!dirty&&!conflict&&!busy&&/^(Cloud saved|Cloud records up to date|Signed in)/.test(status);
+ dlg.innerHTML='<div class="dialog-head"><h2>My account</h2><button type="button" class="ghost" id="cloud-close" aria-label="Close account">✕</button></div>'+(user?'<div class="ascend-profile-row">'+profileAvatar(display,pic,64)+'<div><strong>'+esc(display)+'</strong><div class="muted">'+esc(user.email||'Google account')+'</div><small>Signed in · Athlete</small></div></div><p class="muted" role="status">'+esc(status)+'</p><div class="ascend-account-actions"><button class="primary" id="cloud-profile" '+(!ready?'disabled':'')+'>My profile</button><button class="secondary" id="cloud-sync" '+(busy?'disabled':'')+'>'+(ready?'Sync now':'Retry storage')+'</button><button class="ghost" id="cloud-out" '+(busy?'disabled':'')+'>Log out</button></div>':'<p>Sign in to view your account.</p>');
 }
 function lockView(lock){document.getElementById('view').inert=lock;document.getElementById('quick-log').disabled=lock;}
-async function googlePhoto(id){
+function googlePhoto(id){
  try{
-  const session=await account.getSession({sessionId:'current'});
-  if(session.provider!=='google'||!session.providerAccessToken)return;
-  const response=await fetch('https://openidconnect.googleapis.com/v1/userinfo',{headers:{Authorization:'Bearer '+session.providerAccessToken},cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer'});
-  if(!response.ok)return;
-  const profile=await response.json();
-  if(user?.$id!==id||typeof profile.picture!=='string')return;
-  const url=new URL(profile.picture);
-  if(url.protocol!=='https:'||!url.hostname.endsWith('.googleusercontent.com')||url.username||url.password)return;
-  window.ASCEND_GOOGLE_PHOTO=url.href;paint();
-  if(location.hash==='#profile'&&!athleteProfile().photo){const preview=document.getElementById('profile-preview');if(preview&&!preview.querySelector('img'))preview.innerHTML=profileAvatar(state.name,url.href,90);}
- }catch(e){/* A provider photo is optional; use the user's custom photo or initials. */}
+  const client=new Appwrite.Client().setEndpoint(config.endpoint).setProject(config.projectId);
+  const url=new Appwrite.Avatars(client).getPhoto({userId:id,width:128,height:128,output:'png',rating:'g'});
+  if(user?.$id!==id||!url)return;window.ASCEND_GOOGLE_PHOTO=String(url);paint();
+ }catch(e){/* Keep initials or custom photo if the provider image is unavailable. */}
 }
 const key=()=>KEY+'.account.'+config.projectId+'.'+user.$id;
 function cache(){try{localStorage.setItem(key(),JSON.stringify({state,base,dirty}));return true;}catch(e){return false;}}
@@ -77,21 +78,22 @@ async function loadAccount(){
 }
 async function boot(){
  if(!configured){setStatus('Local mode · Appwrite project not configured yet.');return;}
- if(!window.Appwrite){setStatus('Cloud SDK unavailable. Guest mode only; signed-in records are not loaded. Reconnect and reload before signing in.');return;}
+ if(!window.Appwrite||!Appwrite.Account||!Appwrite.TablesDB){setStatus('Cloud SDK unavailable. Guest mode only; signed-in records are not loaded. Reconnect and reload before signing in.');return;}
  const client=new Appwrite.Client().setEndpoint(config.endpoint).setProject(config.projectId);
  account=new Appwrite.Account(client);db=new Appwrite.TablesDB(client);busy=true;lockView(true);paint();
  try{
-  user=await account.get();guest=JSON.parse(JSON.stringify(state));window.ASCEND_GOOGLE_PHOTO='';
+  user=await account.get();guest=JSON.parse(JSON.stringify(state));window.ASCEND_GOOGLE_PHOTO='';paint();
   void googlePhoto(user.$id);
   await loadAccount();
- }catch(e){user=null;guest=null;busy=false;lockView(false);setStatus(e.code===401?'Local mode · sign in to synchronize.':'Cloud connection unavailable. Guest mode only; signed-in records are not loaded. Reconnect and reload.');}
+ }catch(e){user=null;guest=null;busy=false;lockView(false);setStatus(e.code===401?(new URL(location.href).searchParams.get('login')==='failed'?'Google sign-in could not be completed. Retry in your browser; if it persists, check Google OAuth settings.':'Local mode · sign in to synchronize.'):'Cloud connection unavailable. Guest mode only; signed-in records are not loaded. Reconnect and reload.');}
 }
-panel.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
- if(b.id==='cloud-in'){if(busy)return;try{const root=location.origin+location.pathname;account.createOAuth2Session({provider:Appwrite.OAuthProvider.Google,success:root+'?login=success#dashboard',failure:root+'?login=failed#dashboard'});}catch(err){setStatus('Google login failed: '+err.message);}}
- if(b.id==='cloud-profile'&&ready)go('profile');
+async function onClick(e){const b=e.target.closest('button');if(!b)return;
+ if(b.id==='cloud-in'){if(busy||!account)return;try{busy=true;paint();const nonce=crypto.randomUUID(),success=new URL(callbackURL),failure=new URL(callbackURL);failure.searchParams.set('failed','1');sessionStorage.setItem(pendingKey,JSON.stringify({nonce,created:Date.now()}));const result=await account.createOAuth2Token({provider:Appwrite.OAuthProvider.Google,success:success.href,failure:failure.href,state:nonce});if(result)location.assign(String(result));}catch(err){try{sessionStorage.removeItem(pendingKey)}catch{}busy=false;setStatus('Unable to start Google sign-in. Please retry.');}}
+ if(b.id==='cloud-chip'&&user){if(!dlg.open)dlg.showModal();return;}if(b.id==='cloud-close'){dlg.close();return;}if(b.id==='cloud-profile'&&ready){dlg.close();go('profile');}
  if(b.id==='cloud-sync'){if(ready)await sync(true);else if(user)await loadAccount();}
- if(b.id==='cloud-out'){if(busy)return;if(dirty&&!confirm('Unsynced account records remain in this browser. Sign out anyway?'))return;try{busy=true;paint();await account.deleteSession({sessionId:'current'});user=null;ready=false;window.ASCEND_GOOGLE_PHOTO='';state=guest||fresh();guest=null;base=null;dirty=false;conflict=false;queued=false;render();lockView(false);setStatus('Signed out. Local guest mode.');}catch(err){setStatus('Sign-out failed: '+err.message);}finally{busy=false;paint();}}
-});
+ if(b.id==='cloud-out'){if(busy)return;if(dirty&&!confirm('Unsynced account records remain in this browser. Sign out anyway?'))return;try{busy=true;paint();await account.deleteSession({sessionId:'current'});if(dlg.open)dlg.close();user=null;ready=false;window.ASCEND_GOOGLE_PHOTO='';state=guest||fresh();guest=null;base=null;dirty=false;conflict=false;queued=false;render();lockView(false);setStatus('Signed out. Local guest mode.');}catch(err){setStatus('Sign-out failed: '+err.message);}finally{busy=false;paint();}}
+}
+panel.addEventListener('click',onClick);dlg.addEventListener('click',onClick);
 window.addEventListener('online',()=>{if(ready&&dirty&&!conflict)void sync();});
 window.addEventListener('beforeunload',e=>{if(user&&dirty){e.preventDefault();e.returnValue='';}});
 paint();void boot();
