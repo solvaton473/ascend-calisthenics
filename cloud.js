@@ -46,10 +46,10 @@ async function sync(manual=false){
   if((remote?.$updatedAt||null)!==base){
    conflict=true;
    if(!manual){setStatus('Newer cloud records detected. Sync paused; choose Sync now to review.');return;}
-   if(!confirm('Cloud records changed on another device. Download both versions for safekeeping before reviewing the conflict?')){setStatus('Conflict unresolved. Local records retained.');return;}
+   if(!await window.ASCEND_DIALOG.confirm('Cloud records changed on another device. Download both versions for safekeeping before reviewing the conflict?')){setStatus('Conflict unresolved. Local records retained.');return;}
    download('ascend-local-conflict-'+dateKey()+'.json',JSON.stringify(state,null,2),'application/json');
    if(remote)download('ascend-cloud-conflict-'+dateKey()+'.json',JSON.stringify(decode(remote),null,2),'application/json');
-   if(!confirm('Replace the cloud copy with this device’s records? Cancel keeps both versions unchanged.')){setStatus('Conflict unresolved. Local records retained.');return;}
+   if(!await window.ASCEND_DIALOG.confirm('Replace the cloud copy with this device’s records? Cancel keeps both versions unchanged.')){setStatus('Conflict unresolved. Local records retained.');return;}const reviewedRemote=await getRemote();if((reviewedRemote?.$updatedAt||null)!==(remote?.$updatedAt||null)){setStatus('Cloud records changed again. Review sync again before replacing.');return;}
   }
   if(!valid(state))throw Error('Local records failed validation; export a backup before retrying.');
   const snapshot=JSON.stringify(state);
@@ -69,7 +69,7 @@ async function loadAccount(){
    if(cached?.dirty){state=cached.state;base=cached.base;dirty=true;conflict=base!==remote.$updatedAt;}
    else {state=decode(remote);base=remote.$updatedAt;}
   }else if(cached){state=cached.state;base=cached.base;dirty=true;conflict=!!base;}
-  else {state=hasData(guest)&&confirm('Copy your existing local training records and profile into this Google account?')?JSON.parse(JSON.stringify(guest)):fresh();if(state.name==='Athlete')state.name=(user.name||'Athlete').slice(0,60);dirty=true;}
+  else {state=hasData(guest)&&await window.ASCEND_DIALOG.confirm('Copy your existing local training records and profile into this Google account?')?JSON.parse(JSON.stringify(guest)):fresh();if(state.name==='Athlete')state.name=(user.name||'Athlete').slice(0,60);dirty=true;}
   ready=true;cache();render();lockView(false);window.dispatchEvent(new Event('ascend-account-ready'));setStatus(conflict?'Cloud changes detected. Review before syncing.':dirty?'Local changes pending.':'Signed in · cloud records loaded.');
  }catch(e){
   ready=false;state=fresh();state.name=(user.name||'Athlete').slice(0,60);render();lockView(true);
@@ -92,7 +92,7 @@ async function onClick(e){const b=e.target.closest('button');if(!b)return;
  if(b.id==='cloud-in'){if(busy||!account)return;try{busy=true;paint();const nonce=crypto.randomUUID(),success=new URL(callbackURL),failure=new URL(callbackURL);failure.searchParams.set('failed','1');sessionStorage.setItem(pendingKey,JSON.stringify({nonce,created:Date.now()}));const result=await account.createOAuth2Token({provider:Appwrite.OAuthProvider.Google,success:success.href,failure:failure.href,state:nonce});if(result)location.assign(String(result));}catch(err){try{sessionStorage.removeItem(pendingKey)}catch{}busy=false;setStatus('Unable to start Google sign-in. Please retry.');}}
  if(b.id==='cloud-chip'&&user){if(!dlg.open)dlg.showModal();return;}if(b.id==='cloud-close'){dlg.close();return;}if(b.id==='cloud-photo-edit'&&ready){dlg.close();window.ASCEND_PROFILE_PHOTO?.open();return;}if(b.id==='cloud-profile'&&ready){dlg.close();go('profile');}
  if(b.id==='cloud-sync'){if(ready)await sync(true);else if(user)await loadAccount();}
- if(b.id==='cloud-out'){if(busy)return;if(dirty&&!confirm('Unsynced account records remain in this browser. Sign out anyway?'))return;try{busy=true;paint();await account.deleteSession({sessionId:'current'});if(dlg.open)dlg.close();user=null;ready=false;window.dispatchEvent(new Event('ascend-account-changed'));window.ASCEND_GOOGLE_PHOTO='';state=guest||fresh();guest=null;base=null;dirty=false;conflict=false;queued=false;render();lockView(false);setStatus('Signed out. Local guest mode.');}catch(err){setStatus('Sign-out failed: '+err.message);}finally{busy=false;paint();}}
+ if(b.id==='cloud-out'){if(busy)return;if(dirty&&!await window.ASCEND_DIALOG.confirm('Unsynced account records remain in this browser. Sign out anyway?'))return;if(busy||!user)return;try{busy=true;paint();await account.deleteSession({sessionId:'current'});if(dlg.open)dlg.close();user=null;ready=false;window.dispatchEvent(new Event('ascend-account-changed'));window.ASCEND_GOOGLE_PHOTO='';state=guest||fresh();guest=null;base=null;dirty=false;conflict=false;queued=false;render();lockView(false);setStatus('Signed out. Local guest mode.');}catch(err){setStatus('Sign-out failed: '+err.message);}finally{busy=false;paint();}}
 }
 panel.addEventListener('click',onClick);dlg.addEventListener('click',onClick);
 window.addEventListener('online',()=>{if(ready&&dirty&&!conflict)void sync();});
